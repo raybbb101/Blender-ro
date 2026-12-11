@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARACHNE-08 機械仕掛けの蜘蛛</title>
+<meta name="claude:search" content="Interactive 3D model of an original small mechanical spider, on a black, gray or white backdrop of your choice built from watch-like machinery: a sapphire glass dome shows a coreless motor, a brass gear train and a 64-tooth crown gear that drives eight crank pinions and pistons that move the legs. Walk it around with a joystick or by tapping the floor, zoom in on the meshing gears, explode it into more than 1,200 parts and inspect each gear and part one by one with its name and description.">
+<meta name="theme-color" content="#14171b">
+<style>
+/* VOICE: a precision-instrument lab bench at night — quiet, technical, a little awe
+   IDEA: a watchmaker's loupe — the spider sits under a cool light; tapping a part shows its exhibit card
+   PICTURE: the live 3D spider fills the screen; controls float at the edges, large enough for a thumb
+   COLOUR and TYPE: graphite backdrop, warm brass accent taken from the gears; system sans for Japanese, tabular numerals
+   LAYOUT: full-bleed canvas, title top-left, mode switcher bottom, mode tools stacked above it */
+:root{--bg:#14171b;--ink:#eef0f2;--soft:#a3a9b1;--card:rgba(28,32,37,.86);--line:rgba(255,255,255,.12);--acc:#e0b465;--accInk:#1b1406;--g1:#2a2f36;--g2:#181b20;--g3:#0f1114}
+body.gray{--g1:#7a8088;--g2:#5c626a;--g3:#454a51;--card:rgba(52,57,63,.86)}
+body.white{--g1:#fbfbf9;--g2:#ecece8;--g3:#d8d8d3;--ink:#1d2024;--soft:#5c636b;--card:rgba(255,255,255,.88);--line:rgba(0,0,0,.12);--acc:#c8902e;--accInk:#fff}
+body.white .joy{background:rgba(255,255,255,.5);border-color:rgba(0,0,0,.3)}body.white .joy b{text-shadow:0 1px 3px #fff}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.sw{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:auto}
+.sw button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit}
+.top{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.title h1{margin:0;font:600 clamp(19px,3vw,26px)/1.1 system-ui,sans-serif;letter-spacing:.06em}
+.title h1 span{color:var(--acc)}
+.title p{margin:4px 0 0;color:var(--soft);font-size:13px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;font-size:15px;white-space:nowrap;pointer-events:auto}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:transparent;font-weight:600}
+.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bottom{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 12px}
+.hint{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px 16px;border-radius:999px;font-size:14px;text-align:center;max-width:min(560px,100%);transition:opacity .3s}
+.hint b{color:var(--acc);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;pointer-events:auto;max-width:min(660px,100%)}
+.tools[hidden]{display:none}
+.slider{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:52px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);flex:1 1 260px}
+.slider label{font-size:14px;color:var(--soft);white-space:nowrap}
+.slider output{font-variant-numeric:tabular-nums;width:3.2em;text-align:right;font-size:14px}
+.slider input{flex:1;height:44px;accent-color:var(--acc)}
+.seg{pointer-events:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:18px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:min(560px,100%)}
+.seg button{white-space:nowrap;min-height:52px;border:0;border-radius:14px;background:transparent;cursor:pointer;font-size:16px;font-weight:600}
+.seg button[aria-selected=true]{background:var(--acc);color:var(--accInk)}
+.joy{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 140px);width:clamp(140px,38vw,180px);aspect-ratio:1;border-radius:50%;background:rgba(10,12,15,.35);border:2px solid rgba(255,255,255,.4);touch-action:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:auto}
+.joy[hidden],.seg[hidden]{display:none}
+.joy::before,.joy::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:1px;background:rgba(255,255,255,.25)}
+.joy::after{left:12%;right:12%;top:50%;bottom:auto;width:auto;height:1px}
+.joy i{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;margin:-22% 0 0 -22%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6b7078,#22252a);border:3px solid var(--acc);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.joy b{position:absolute;top:-26px;left:0;right:0;text-align:center;font:600 13px system-ui;text-shadow:0 1px 3px #000}
+.card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 140px);width:min(440px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto}
+.card[hidden]{display:none}
+.card .k{font-size:12px;color:var(--acc);letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.card h2{margin:2px 0 6px;font-size:18px;line-height:1.3}
+.card p{margin:0 0 10px;color:#d2d6db;font-size:14px}
+.card .row{display:flex;gap:8px}
+.card .row .chip{flex:1}
+.card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--soft)}
+.iso .card{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px)}
+.navbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:min(440px,100%);pointer-events:auto}
+.navbar[hidden]{display:none}
+.navbar .chip{min-height:56px;font-size:16px;font-weight:600}
+#list{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 58px);right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px);width:min(360px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto;padding:8px 8px 12px;pointer-events:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#list[hidden]{display:none}
+#list h3{margin:12px 8px 6px;font-size:13px;color:var(--acc);letter-spacing:.06em}
+#list button{display:flex;gap:10px;width:100%;text-align:left;min-height:46px;align-items:center;border:0;border-radius:12px;background:transparent;padding:0 10px;cursor:pointer;font-size:15px}
+#list button:active,#list button:hover{background:rgba(255,255,255,.07)}
+#list button span{color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums;width:3.2em;flex:none}
+#list details{margin:0 2px}#list summary{min-height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:12px;cursor:pointer;font-weight:600;list-style:none}#list summary::before{content:'▸';color:var(--acc);transition:transform .2s}#list details[open] summary::before{transform:rotate(90deg)}#list summary i{margin-left:auto;font-style:normal;color:var(--soft);font-size:12px;font-weight:400}#list details button{padding-left:26px}#list .lh{margin:6px 10px 2px;color:var(--soft);font-size:13px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#14171b;transition:opacity .5s;z-index:5}
+#load div{text-align:center;color:var(--soft)}
+#bar{width:220px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:14px auto 0;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#arv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000}
+#c{z-index:1}#arhand{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.top,.bottom,.joy,.card,#list{z-index:3}
+.row1{display:flex;gap:8px}
+#arui{display:none;position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:4;padding:0 12px;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#arui>*{pointer-events:auto}#arui [hidden]{display:none!important}
+body.ar #arui{display:flex}body.ar .bottom,body.ar #arBtn,body.ar .sw,body.ar .title p,body.ar #card,body.ar #list,body.ar #power{display:none!important}
+body.ar .title h1{text-shadow:0 1px 4px #000;color:#fff}body.ar .joy{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px)}
+#arHand{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(18,20,24,.8);color:#fff;font-size:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#arHand.ok{background:rgba(20,120,90,.85)}#arHand.bad{background:rgba(160,50,40,.85)}
+#arMsg{background:rgba(18,20,24,.8);color:#fff}#arMsg b{color:#ffd27a}
+.arseg{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chip.acc{background:var(--acc);color:var(--accInk);border-color:transparent;font-weight:600}
+.dlg{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:16px}.dlg[hidden]{display:none}
+.dlg>div{background:#1c2026;color:#eef0f2;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px 20px 16px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.dlg h2{margin:0 0 8px;font-size:20px}.dlg p,.dlg li{font-size:15px;color:#d2d6db}.dlg ul{padding-left:20px;margin:8px 0}.dlg b{color:#ffd27a}.dlg .row{display:flex;gap:8px;margin-top:14px}.dlg .row .chip{flex:1;min-height:50px}
+.dlg a{color:#ffd27a;word-break:break-all}
+@media (max-width:520px){.title p{display:none}.hint{font-size:13px}}
+</style>
+</head>
+<body>
+<video id="arv" playsinline muted hidden></video>
+<canvas id="c" tabindex="0" aria-label="機械仕掛けの蜘蛛の3Dモデル"></canvas>
+<canvas id="arhand"></canvas>
+<div class="top">
+  <div class="title"><h1>ARACHNE<span>-08</span></h1><p>機械仕掛けの蜘蛛</p></div>
+  <div class="right"><div class="row1"><button class="chip acc" id="arBtn">📷 AR</button><button class="chip" id="power" aria-pressed="true">⚙ 動力 ON</button></div>
+  <button class="chip" id="hqBtn" aria-pressed="false">✨ 高画質 OFF</button>
+  <div class="sw" role="group" aria-label="背景の色"><button data-t="black" aria-label="黒" style="background:#15181c"></button><button data-t="gray" aria-label="グレー" style="background:#6a7078"></button><button data-t="white" aria-label="白" style="background:#f4f4f1"></button></div></div>
+</div>
+<div class="joy" id="joy" hidden><b>歩く方向</b><i></i></div>
+<div class="card" id="card" hidden>
+  <button class="x" id="cardX" aria-label="閉じる">×</button>
+  <div class="k" id="cardK"></div><h2 id="cardH"></h2><p id="cardP"></p>
+  <div class="row"><button class="chip" id="cardIso">🔍 この部品だけ見る</button></div>
+</div>
+<div id="list" hidden></div>
+<div class="bottom">
+  <div class="hint" id="hint">読み込み中…</div>
+  <div class="tools" id="tWalk" hidden>
+    <button class="chip" id="spdSlow" aria-pressed="false">ゆっくり</button>
+    <button class="chip" id="spdNorm" aria-pressed="true">ふつう</button>
+    <button class="chip" id="spdFast" aria-pressed="false">はやい</button>
+    <button class="chip" id="stop">■ 止まる</button>
+  </div>
+  <div class="tools" id="tLook" hidden>
+    <div class="slider"><label for="rate">回転速度</label><input id="rate" type="range" min="2" max="100" value="35"><output id="rateO">35%</output></div>
+    <button class="chip" id="macro">ギアに寄る</button>
+  </div>
+  <div class="tools" id="tEx" hidden>
+    <div class="slider"><label for="ex">分解</label><input id="ex" type="range" min="0" max="100" value="100"><output id="exO">100%</output></div>
+  </div>
+  <div class="navbar" id="nav" hidden>
+    <button class="chip" id="prev">◀ 前の部品</button>
+    <button class="chip" id="back">↩ 全体へ</button>
+    <button class="chip" id="next">次の部品 ▶</button>
+  </div>
+  <div class="seg" role="tablist" id="seg">
+    <button role="tab" data-m="walk" aria-selected="true">歩く</button>
+    <button role="tab" data-m="look" aria-selected="false">観察</button>
+    <button role="tab" data-m="ex" aria-selected="false">分解</button>
+    <button role="tab" data-m="parts" aria-selected="false">部品</button>
+  </div>
+</div>
+<div id="arui">
+  <button id="arHand">✋ 手の認識: 準備中…</button>
+  <div class="hint" id="arMsg"></div>
+  <div class="tools" id="arPlace"><div class="slider"><label for="arSize">大きさ</label><input id="arSize" type="range" min="0" max="100" value="40"><output id="arSizeO">×1.6</output></div><button class="chip acc" id="arOk">ここに置く</button></div>
+  <div class="seg arseg" id="arSeg" role="tablist"><button data-a="walk" aria-selected="true">歩く</button><button data-a="look" aria-selected="false">観察</button><button data-a="re">置き直す</button><button data-a="exit">✕ 終了</button></div>
+</div>
+<div class="dlg" id="arIntro" hidden><div><h2>ARモード</h2><p>カメラに映した床や机の上に蜘蛛を置いて、指で操作できるよ。</p>
+  <ul><li><b>歩く</b>：人差し指で<b>指さした方向</b>へ歩く。<b>パー</b>で止まる。床をタップしてもOK</li>
+  <li><b>観察</b>：親指と人差し指で<b>ピンチイン／アウト</b>して拡大縮小。<b>パーのまま手を左右に動かす</b>と360°回転。画面のピンチとドラッグでも同じことができるよ</li></ul>
+  <p style="font-size:13px">手の認識はスマホの中だけで動いていて、映像はどこにも送られないよ。</p>
+  <div class="row"><button class="chip" id="arIntroX">やめる</button><button class="chip acc" id="arStart">ARをはじめる</button></div></div></div>
+<div class="dlg" id="ardlg" hidden><div><h2>ARモード</h2><p id="ardlgT"></p><p id="ardlgL">スマホでこのリンクを開いて「📷 AR」を押してね：<br><a href="https://raybbb101.github.io/Blender-ro/mech-spider/web/#ar">https://raybbb101.github.io/Blender-ro/mech-spider/web/#ar</a></p>
+  <div class="row"><button class="chip acc" id="ardlgX">閉じる</button></div></div></div>
+<div id="load"><div><div id="lt">3Dモデルを読み込み中 0%</div><div id="bar"><i></i></div></div></div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+{
+const $=id=>document.getElementById(id);
+const canvas=$('c');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){$('lt').textContent='このブラウザでは3D表示が使えません';throw e}
+const COARSE=matchMedia('(pointer: coarse)').matches;
+let HQ=false;try{HQ=localStorage.getItem('arachne-hq')==='1'}catch(e){}
+const basePR=()=>HQ?Math.min(devicePixelRatio,3):Math.min(devicePixelRatio,COARSE?1.6:2);renderer.setPixelRatio(basePR());
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);
+function studioEnv(wall=0x2a2d32,ground=0x15171a){const s=new THREE.Scene();const bx=new THREE.Mesh(new THREE.BoxGeometry(10,6,10),new THREE.MeshBasicMaterial({color:wall,side:THREE.BackSide}));bx.position.y=2;s.add(bx);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({color:ground}));fl.rotation.x=-Math.PI/2;fl.position.y=-0.99;s.add(fl);
+  const card=(w,h,x,y,z,c,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+  card(4,2.2,0,4.9,0,0xffffff,3.4);card(1,3.4,-4.9,1.6,1.2,0xfff3e2,3.2);card(1,3.4,4.9,1.6,-1.4,0xdfeaff,2.6);card(3.6,.6,0,1.2,-4.9,0xffffff,3);card(2.4,.8,1.4,.6,4.9,0xffe8c8,1.6);
+  const t=pm.fromScene(s,HQ?0.006:0.02).texture;return t}
+scene.environment=studioEnv();scene.environmentIntensity=1.0;
+const camera=new THREE.PerspectiveCamera(36,1,0.002,12);
+camera.position.set(0.12,0.09,0.14);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=0.09;controls.minDistance=0.012;controls.maxDistance=1.2;
+controls.maxPolarAngle=Math.PI*0.495;controls.zoomToCursor=true;controls.target.set(0,0.022,0);
+controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+
+const hemi=new THREE.HemisphereLight(0xdfe8ff,0x3a3326,0.6);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff4e6,2.4);sun.position.set(0.25,0.45,0.2);sun.castShadow=true;
+const SHB=COARSE?1024:2048;sun.shadow.mapSize.set(HQ?4096:SHB,HQ?4096:SHB);Object.assign(sun.shadow.camera,{left:-.16,right:.16,top:.16,bottom:-.16,near:.05,far:1.2});
+sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.0016;sun.shadow.radius=3;scene.add(sun);scene.add(sun.target);
+const rim=new THREE.DirectionalLight(0xb8d4ff,1.1);rim.position.set(-0.3,0.2,-0.35);scene.add(rim);
+for(const l of [hemi,sun,rim])l.layers.enableAll();
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.ShadowMaterial({opacity:.42}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+let grid=new THREE.GridHelper(4,200,0x4a525c,0x2a3037);grid.material.transparent=true;grid.material.opacity=.55;grid.position.y=0.0002;scene.add(grid);
+const THEMES={black:{wall:0x2a2d32,ground:0x15171a,g1:0x4a525c,g2:0x2a3037,sh:.42},gray:{wall:0x5a5f66,ground:0x3c4045,g1:0x8a9098,g2:0x6c727a,sh:.38},white:{wall:0xb9bab6,ground:0x9a9b97,g1:0xb4b5af,g2:0xd0d0cb,sh:.22}};
+let curTheme='black';
+function setTheme(t){if(!THEMES[t])t='black';curTheme=t;const T=THEMES[t];document.body.classList.remove('gray','white');if(t!=='black')document.body.classList.add(t);
+  const old=scene.environment;scene.environment=studioEnv(T.wall,T.ground);if(old)old.dispose();
+  const ng=new THREE.GridHelper(4,200,T.g1,T.g2);ng.material.transparent=true;ng.material.opacity=.55;ng.position.y=.0002;ng.visible=grid.visible;scene.remove(grid);grid.geometry.dispose();grid=ng;scene.add(grid);
+  floor.material.opacity=T.sh;document.querySelector('meta[name=theme-color]').content=t==='white'?'#ecece8':t==='gray'?'#5c626a':'#14171b';
+  for(const x of document.querySelectorAll('.sw button'))x.setAttribute('aria-pressed',x.dataset.t===t);try{localStorage.setItem('arachne-bg',t)}catch(e){}}
+document.querySelector('.sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setTheme(b.dataset.t);hqBackground()}});
+let T0='black';try{T0=localStorage.getItem('arachne-bg')||'black'}catch(e){}setTheme(T0);
+const world=new THREE.Group();scene.add(world);
+const ring=new THREE.Mesh(new THREE.RingGeometry(0.006,0.0085,40),new THREE.MeshBasicMaterial({color:0xe0b465,transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=0.0004;scene.add(ring);
+
+/* ---------------- mechanism constants (same as spider.py) ---------------- */
+const D2R=Math.PI/180,PI=Math.PI;
+const LEGS=[['R1',40],['R2',76],['R3',110],['R4',146],['L1',-40],['L2',-76],['L3',-110],['L4',-146]];
+const OFFS={L1:0,R2:0,L3:0,R4:0,R1:.5,L2:.5,R3:.5,L4:.5};
+const LSC={1:1.12,2:1,3:.94,4:1.08};
+const DUTY=.6,Z_HIP=24,R_HIP=18,LF=22,LT=30,LTA=13,TAU=-22*D2R,FOOT_Z=.55,REACH=33,CROWN_N=64,PIN_N=14,STRIDE=20,LIFT=7;
+const legDir=az=>{const a=az*D2R;return[-Math.sin(a),-Math.cos(a)]};
+const legAng=az=>{const d=legDir(az);return Math.atan2(d[1],d[0])};
+const driveSpin=(P,az)=>PI+PI/PIN_N+2*PI*P-(CROWN_N/PIN_N)*legAng(az);
+const follow=(t1,b,n1,n2)=>b+PI-(n1/n2)*(t1-b)-PI/n2;
+function trainAngles(P){const c=2*PI*(PIN_N/CROWN_N)*P,b=follow(c,120*D2R,60,12),a=follow(b,10*D2R,40,10),m=follow(a,-70*D2R,44,9);return[c,b,a,m]}
+function home(nm,az){const s=LSC[nm[1]],d=legDir(az),r=R_HIP+REACH*s;return{x:d[0]*r,y:d[1]*r,z:FOOT_Z}}
+function ik(nm,az,f){const d=legDir(az),t=[-d[1],d[0]];const hx=d[0]*R_HIP,hy=d[1]*R_HIP;const vx=f.x-hx,vy=f.y-hy,h=f.z-Z_HIP;
+  const x=vx*d[0]+vy*d[1],y=vx*t[0]+vy*t[1];const yaw=Math.atan2(y,x),r=Math.hypot(x,y);const s=LSC[nm[1]];const L1=LF*s,lt=LT*s,lta=LTA*s;
+  const ex=lt+lta*Math.cos(TAU),ez=lta*Math.sin(TAU),L2=Math.hypot(ex,ez),dl=Math.atan2(ez,ex);
+  const D=Math.max(1e-6,Math.min(Math.hypot(r,h),L1+L2-1e-4));const ca=Math.max(-1,Math.min(1,(L1*L1+D*D-L2*L2)/(2*L1*D)));
+  const a=Math.atan2(h,r)+Math.acos(ca);const e=Math.atan2(h-L1*Math.sin(a),r-L1*Math.cos(a));return[yaw,a,(e-dl)-a]}
+
+/* gait in spider space (Blender frame, mm, Z up, forward = -Y rotated by head) */
+const G={P:0,x:0,y:0,head:0,feet:{},sw:{},v:0,w:0,f:0};
+const b2w=(p,x=G.x,y=G.y,h=G.head)=>{const c=Math.cos(h),s=Math.sin(h);return{x:c*p.x-s*p.y+x,y:s*p.x+c*p.y+y,z:p.z}};
+const w2b=p=>{const c=Math.cos(-G.head),s=Math.sin(-G.head),dx=p.x-G.x,dy=p.y-G.y;return{x:c*dx-s*dy,y:s*dx+c*dy,z:p.z}};
+const phase=nm=>((G.P+OFFS[nm])%1+1)%1;
+function gInit(){for(const [nm,az] of LEGS){G.feet[nm]=b2w(home(nm,az));G.sw[nm]=null}}
+function target(nm,az,landing){if(G.f<=1e-6)return b2w(home(nm,az));const u=landing?1:(phase(nm)-DUTY)/(1-DUTY);const tl=(1-u)*(1-DUTY)/G.f+.5*DUTY/G.f;
+  const h=G.head+G.w*tl,c=Math.cos(G.head),s=Math.sin(G.head);return b2w(home(nm,az),G.x+s*G.v*tl,G.y-c*G.v*tl,h)}
+function gStep(dt,v,w,fMin){G.v=v;G.w=w;const eff=v+Math.abs(w)*26;G.f=Math.max(eff*DUTY/STRIDE,fMin);G.P+=G.f*dt;
+  const c=Math.cos(G.head),s=Math.sin(G.head);G.x+=s*v*dt;G.y-=c*v*dt;G.head+=w*dt;
+  for(const [nm,az] of LEGS){const p=phase(nm);
+    if(p>=DUTY){if(!G.sw[nm])G.sw[nm]={...G.feet[nm]};const u=(p-DUTY)/(1-DUTY),tg=target(nm,az,false),k=u*u*(3-2*u),a=G.sw[nm];
+      G.feet[nm]={x:a.x+(tg.x-a.x)*k,y:a.y+(tg.y-a.y)*k,z:FOOT_Z+LIFT*Math.sin(PI*u)}}
+    else if(G.sw[nm]){G.feet[nm]=target(nm,az,true);G.sw[nm]=null}}}
+function settled(){const q=((G.P*2)%1+1)%1;if(q<.03||q>.17)return false;let m=0;for(const [nm,az] of LEGS){if(G.sw[nm])return false;const h=b2w(home(nm,az)),f=G.feet[nm];m=Math.max(m,Math.hypot(h.x-f.x,h.y-f.y))}return m<2.5}
+
+/* ---------------- loading ---------------- */
+const BIN=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)&&!/b64/.test(location.search);
+const SIZE=4926208;
+async function load(){const r=await fetch(BIN?'spider.glb':'spider.glb.txt');if(!r.ok)throw new Error('fetch '+r.status);const total=+r.headers.get('content-length')||(BIN?SIZE*.75:SIZE);
+  const rd=r.body.getReader();const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const v=Math.min(.99,n/total);$('bar').firstElementChild.style.width=(v*100).toFixed(0)+'%';$('lt').textContent='3Dモデルを読み込み中 '+(v*100|0)+'%'}
+  let buf;if(BIN)buf=await new Blob(parts).arrayBuffer();else{const b64=new TextDecoder().decode(await new Blob(parts).arrayBuffer());const bin=atob(b64.trim());const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);buf=u.buffer}
+  return new Promise((res,rej)=>new GLTFLoader().parse(buf,'',g=>res(g.scene),rej))}
+load().then(init).catch(e=>{$('lt').textContent='読み込みに失敗しました（'+e.message+'）';console.error(e)});
+
+/* ---------------- scene graph ---------------- */
+const O={};let spider,body,PARTS=[];const L={};
+function init(root){
+  spider=root;world.add(root);
+  const seen=new Set();
+  root.traverse(o=>{if(o.name&&!O[o.name])O[o.name]=o;
+    if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const m=o.material;if(!m)return;
+      if(/Sapphire_Glass/.test(m.name)){o.material=GLASS;o.castShadow=false;o.renderOrder=2;return}
+      if(/Ruby/.test(m.name)){o.material=RUBY;return}
+      if(/Glow|LED|Plasma/.test(m.name))o.castShadow=false;
+      if(seen.has(m))return;seen.add(m);
+      if(/Glow|LED|Plasma/.test(m.name)){m.userData.base=Math.min(m.emissiveIntensity,/Plasma/.test(m.name)?4:3);m.toneMapped=true;GLOWS.push(m)}
+      else if(m.isMeshStandardMaterial){m.envMapIntensity=1;if(m.anisotropy)m.anisotropy=0;if(m.metalness>.5){m.roughness=Math.max(.16,m.roughness);const k=/Titanium_Dark/.test(m.name)?.7:/Titanium/.test(m.name)?.5:/Satin|Cell/.test(m.name)?.7:/Polished/.test(m.name)?.85:1;m.color.multiplyScalar(k)}}}});
+  body=O.Body;
+  for(const [nm] of LEGS)L[nm]={yaw:O['Yaw_'+nm],fem:O['FemurPivot_'+nm],tib:O['TibiaPivot_'+nm],drv:O['Drive_'+nm],pin:O['CrankPin_'+nm],anc:O['FemurAnchor_'+nm],pc:O['PistonCylN_'+nm],pr:O['PistonRodN_'+nm]};
+  root.traverse(o=>{if(o.userData&&o.userData.ja){o.userData.base=o.position.clone();PARTS.push(o)}});
+  const CAT=['駆動系','フレーム','脚','センサー','電源・制御'];
+  const legOrder=n=>{const m=n.match(/_([LR])(\d)$/);return m?(m[1]==='R'?0:10)+ +m[2]:0};
+  const ord=new Map();PARTS.forEach((p,i)=>ord.set(p,i));const asmFirst=new Map();PARTS.forEach((p,i)=>{if(!asmFirst.has(p.userData.asm))asmFirst.set(p.userData.asm,i)});
+  PARTS.sort((a,b)=>CAT.indexOf(a.userData.cat)-CAT.indexOf(b.userData.cat)||asmFirst.get(a.userData.asm)-asmFirst.get(b.userData.asm)||ord.get(a)-ord.get(b));
+  document.querySelector('.title p').textContent='機械仕掛けの蜘蛛 ・ '+PARTS.length.toLocaleString()+'パーツ';
+  PARTS.forEach((p,i)=>{p.userData.idx=i;p.userData.meshes=[];p.traverse(o=>{if(o.isMesh){let q=o;while(q&&!(q.userData&&q.userData.ja))q=q.parent;if(q===p)p.userData.meshes.push(o)}})});
+  buildList(CAT);
+  gInit();pose(0);buildMerged();showParts(false);
+  $('load').style.opacity=0;setTimeout(()=>$('load').remove(),600);
+  setMode('walk');resize();requestAnimationFrame(loop);
+  if(location.hash==='#ar')showIntro();
+}
+const GLASS=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.03,transparent:true,opacity:.06,clearcoat:.6,clearcoatRoughness:.02,envMapIntensity:.55,depthWrite:false,side:THREE.FrontSide,specularIntensity:.6});
+const RUBY=new THREE.MeshPhysicalMaterial({color:0xb5112c,metalness:0,roughness:.06,clearcoat:1,clearcoatRoughness:.02,emissive:0x3a0008,envMapIntensity:1.4});
+const GLOWS=[];
+/* walking/observing draws merged meshes (one per moving node and material); explode/parts mode shows the 1,000+ real parts */
+const RIGID=/^(Body|CrownPivot|B_Pivot|A_Pivot|Motor|MotorRotor|Abdomen|LidarBase|Lidar|Palp_[LR]|(Drive|Hip|Yaw|FemurPivot|TibiaPivot|TarsusPivot|PistonCylN|PistonRodN)_[LR]\d)$/;
+const MERGED=[];
+function floatGeo(src,mat){const g=new THREE.BufferGeometry();for(const k of ['position','normal']){const a=src.attributes[k];if(!a)return null;const f=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){f[i*3]=a.getX(i);f[i*3+1]=a.getY(i);f[i*3+2]=a.getZ(i)}g.setAttribute(k,new THREE.BufferAttribute(f,3))}
+  if(src.index)g.setIndex(Array.from(src.index.array));else{const n=src.attributes.position.count;g.setIndex([...Array(n).keys()])}g.applyMatrix4(mat);return g}
+function buildMerged(){spider.updateMatrixWorld(true);const buckets=new Map();
+  spider.traverse(o=>{if(!o.isMesh)return;let r=o.parent;while(r&&!RIGID.test(r.name))r=r.parent;if(!r)return;const k=r.uuid+'|'+o.material.uuid;if(!buckets.has(k))buckets.set(k,{r,m:o.material,list:[]});buckets.get(k).list.push(o)});
+  for(const {r,m,list} of buckets.values()){const inv=r.matrixWorld.clone().invert();const geos=list.map(o=>floatGeo(o.geometry,inv.clone().multiply(o.matrixWorld))).filter(Boolean);
+    const g=mergeGeometries(geos,false);geos.forEach(x=>x.dispose());if(!g)continue;const mesh=new THREE.Mesh(g,m);mesh.castShadow=list[0].castShadow;mesh.receiveShadow=true;mesh.renderOrder=list[0].renderOrder;mesh.userData.merged=1;r.add(mesh);MERGED.push(mesh)}}
+let partsShown=null;
+function showParts(on){if(partsShown===on)return;partsShown=on;for(const p of PARTS)for(const o of p.userData.meshes)o.visible=on;for(const m of MERGED)m.visible=!on;sun.castShadow=!on}
+
+const v3=new THREE.Vector3(),v4=new THREE.Vector3();
+function pose(dt){
+  // body
+  body.position.set(G.x,0,-G.y);body.rotation.set(0,G.head,0);
+  const [c,b,a,m]=trainAngles(G.P);
+  O.CrownPivot.rotation.y=c;O.B_Pivot.rotation.y=b;O.A_Pivot.rotation.y=a;O.MotorRotor.rotation.y=m;
+  const frozen=mode==='ex'||mode==='parts';
+  for(const [nm,az] of LEGS){const l=L[nm];l.drv.rotation.y=driveSpin(G.P,az);if(frozen)continue;
+    const [yaw,fa,k]=ik(nm,az,w2b(G.feet[nm]));l.yaw.rotation.y=yaw;l.fem.rotation.z=fa;l.tib.rotation.z=k}
+  if(frozen)return;
+  spider.updateMatrixWorld(true);
+  for(const [nm] of LEGS){const l=L[nm];l.pin.getWorldPosition(v3);l.anc.getWorldPosition(v4);
+    l.pc.position.copy(body.worldToLocal(v3.clone()));l.pr.position.copy(body.worldToLocal(v4.clone()));
+    l.pc.updateMatrixWorld();l.pc.lookAt(v4);l.pr.updateMatrixWorld();l.pr.lookAt(v3)}
+}
+
+/* ---------------- modes ---------------- */
+let mode='walk',powerOn=true,rate=.35,spd=26,exT=0,exGoal=1,iso=null,sel=null;
+const HINT={walk:'<b>床をタップ</b>でそこへ歩く ・ 左下の<b>スティック</b>で操作',look:'2本指で<b>ズーム</b> ・ ドームの中の歯車を見てみて',ex:'部品を<b>タップ</b>すると名前と説明が出るよ',parts:'リストから部品を選んでね'};
+function setMode(m){
+  if(iso)unIso(false);
+  const prev=mode;mode=m;
+  for(const b of $('seg').children)b.setAttribute('aria-selected',b.dataset.m===m);
+  $('tWalk').hidden=m!=='walk';$('joy').hidden=m!=='walk';$('tLook').hidden=m!=='look';$('tEx').hidden=m!=='ex';$('list').hidden=m!=='parts';
+  $('hint').innerHTML=HINT[m];$('hint').style.opacity=1;select(null);
+  goal=null;ring.material.opacity=0;
+  if(m==='ex'||m==='parts'){
+    if(prev!=='ex'&&prev!=='parts'){standAtOrigin();exT=0}showParts(true);
+    exGoal=m==='parts'?1:+$('ex').value/100;flyTo(new THREE.Vector3(0,.03,0),new THREE.Vector3(.2,.2,.24))}
+  else{if(prev==='ex'||prev==='parts'){exGoal=0;exT=0;applyEx(0);standAtOrigin()}showParts(false);
+    if(m==='look')flyTo(new THREE.Vector3(G.x/1000,.024,-G.y/1000),new THREE.Vector3(.11,.08,.13))}
+}
+function standAtOrigin(){G.x=G.y=0;G.head=0;G.P=Math.round(G.P*2)/2+.1;gInit();mode2pose()}
+function mode2pose(){const m=mode;mode='walk';pose(0);mode=m;spider.updateMatrixWorld(true);computeEx()}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+
+/* explode: ex vectors are in the Blender body frame (mm) */
+function computeEx(){body.updateMatrixWorld(true);const q=new THREE.Quaternion(),s=new THREE.Vector3(),bq=new THREE.Quaternion();body.getWorldQuaternion(bq);
+  for(const p of PARTS){const e=p.userData.ex||[0,0,0];const w=new THREE.Vector3(e[0],e[2],-e[1]).multiplyScalar(.001*1.7).applyQuaternion(bq);
+    p.parent.getWorldQuaternion(q);p.parent.getWorldScale(s);p.userData.exL=w.applyQuaternion(q.invert()).divide(s)}}
+function applyEx(t){for(const p of PARTS){const b=p.userData.base,e=p.userData.exL;if(!e)continue;p.position.set(b.x+e.x*t,b.y+e.y*t,b.z+e.z*t)}}
+$('ex').addEventListener('input',e=>{exGoal=e.target.value/100;$('exO').textContent=e.target.value+'%'});
+
+/* power + rate */
+function setPower(on){powerOn=on;$('power').setAttribute('aria-pressed',on);$('power').textContent=on?'⚙ 動力 ON':'⚙ 動力 OFF'}
+$('power').onclick=()=>setPower(!powerOn);
+$('rate').addEventListener('input',e=>{rate=e.target.value/100;$('rateO').textContent=e.target.value+'%'});
+const SPD={spdSlow:12,spdNorm:26,spdFast:42};
+for(const id in SPD)$(id).onclick=()=>{spd=SPD[id];for(const k in SPD)$(k).setAttribute('aria-pressed',k===id)};
+$('stop').onclick=()=>{goal=null;ring.material.opacity=0};
+$('macro').onclick=()=>{const p=new THREE.Vector3(G.x/1000,.026,-G.y/1000);flyTo(p,new THREE.Vector3(.016,.022,.026))};
+
+/* camera fly */
+let fly=null;
+function flyTo(t,off){fly={t0:performance.now(),ft:controls.target.clone(),fp:camera.position.clone(),tt:t.clone(),tp:t.clone().add(off)}}
+
+/* ---------------- walking input ---------------- */
+let goal=null;const joyV={x:0,y:0},keys={};
+(function joystick(el){const knob=el.querySelector('i');let id=null,cx=0,cy=0,r=1;
+  el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);const b=el.getBoundingClientRect();cx=b.left+b.width/2;cy=b.top+b.height/2;r=b.width*.36;goal=null;ring.material.opacity=0;mv(e);e.preventDefault()});
+  const mv=e=>{if(e.pointerId!==id)return;let dx=(e.clientX-cx)/r,dy=(e.clientY-cy)/r;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}joyV.x=dx;joyV.y=dy;knob.style.transform=`translate(${dx*r}px,${dy*r}px)`};
+  el.addEventListener('pointermove',mv);
+  const up=e=>{if(e.pointerId!==id)return;id=null;joyV.x=joyV.y=0;knob.style.transform=''};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})($('joy'));
+addEventListener('keydown',e=>{keys[e.code]=true});addEventListener('keyup',e=>{keys[e.code]=false});
+function wantDir(){let x=joyV.x,y=joyV.y;if(AR.on&&AR.point&&performance.now()-AR.pointT<350){x+=AR.point.x;y+=AR.point.y}if(keys.KeyW||keys.ArrowUp)y-=1;if(keys.KeyS||keys.ArrowDown)y+=1;if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;
+  const m=Math.hypot(x,y);if(m<.15)return null;
+  const f=new THREE.Vector3();activeCam().getWorldDirection(f);f.y=0;f.normalize();const rt=new THREE.Vector3(-f.z,0,f.x);
+  const d=f.multiplyScalar(-y).add(rt.multiplyScalar(x)).applyAxisAngle(new THREE.Vector3(0,1,0),-world.rotation.y);return{x:d.x,y:-d.z,m:Math.min(1,m)}}
+function drive(dt){
+  let v=0,w=0;let dir=null,m=0;const md=AR.on?(AR.phase==='locked'?AR.sub:'idle'):mode;
+  if(AR.on&&performance.now()-AR.stopT<400){goal=null;ring.material.opacity=0}
+  else if(md==='walk'){const j=wantDir();if(j){dir=j;m=j.m}else if(goal){const dx=goal.x-G.x,dy=goal.y-G.y,dd=Math.hypot(dx,dy);if(dd<6){goal=null;ring.material.opacity=0}else{dir={x:dx/dd,y:dy/dd};m=Math.min(1,dd/25)}}}
+  if(dir){const want=Math.atan2(dir.x,-dir.y);let da=want-G.head;da=Math.atan2(Math.sin(da),Math.cos(da));w=THREE.MathUtils.clamp(da*2.2,-1.1,1.1);v=spd*m*Math.max(0,Math.cos(da))**2}
+  const s=G.v+(v-G.v)*Math.min(1,dt*4),ww=G.w+(w-G.w)*Math.min(1,dt*5);
+  let fMin=0;
+  if(md==='look'&&powerOn)fMin=1.6*rate;
+  else if(Math.abs(s)<.5&&Math.abs(ww)<.02&&!settled())fMin=.9;
+  if(!powerOn&&md==='walk'){gStep(0,0,0,0);return}
+  gStep(dt,s<.2?0:s,Math.abs(ww)<.01?0:ww,fMin);
+}
+
+/* ---------------- picking ---------------- */
+const ray=new THREE.Raycaster();const ndc=new THREE.Vector2();let down=null;
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),n:(down&&performance.now()-down.t<400)?1:0}});
+canvas.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(d>8||performance.now()-down.t>450)return;tap(e)});
+function tap(e){if(AR.on&&!(AR.phase==='locked'&&AR.sub==='walk'))return;const b=canvas.getBoundingClientRect();ndc.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ndc,activeCam());ray.layers.set(iso?1:0);
+  const meshes=[];spider.traverse(o=>{if(o.isMesh&&o.visible&&o.material!==GLASS)meshes.push(o)});
+  const hit=ray.intersectObjects(meshes,false)[0];
+  if(hit&&mode!=='walk'){let p=hit.object;while(p&&!(p.userData&&p.userData.ja))p=p.parent;if(p){select(p);return}}
+  if(mode==='walk'){const t=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-world.position.y),t)){const l=world.worldToLocal(t.clone());goal={x:l.x*1000,y:-l.z*1000};ring.position.set(t.x,t.y+.0004,t.z);ring.scale.setScalar(world.scale.x);ring.material.opacity=.9}}
+  else if(!iso)select(null)}
+
+/* ---------------- selection / isolate ---------------- */
+const HI=new Map();
+function select(p){
+  for(const [o,m] of HI){o.material=m}HI.clear();sel=p;
+  if(!p){$('card').hidden=true;return}
+  for(const o of p.userData.meshes){HI.set(o,o.material);if(o.material===GLASS)continue;const m=o.material.clone();m.emissive=new THREE.Color(0xe0a040);m.emissiveIntensity=iso?0:.35;o.material=m}
+  $('cardK').textContent=`No.${String(p.userData.idx+1).padStart(4,'0')} ・ ${p.userData.cat} ・ ${p.userData.asm}`;$('cardH').textContent=p.userData.ja;$('cardP').textContent=p.userData.desc;
+  $('cardIso').hidden=!!iso;$('card').hidden=false;$('hint').style.opacity=0}
+$('cardX').onclick=()=>{if(iso)unIso(true);select(null)};
+$('cardIso').onclick=()=>{if(sel)isolate(sel)};
+function isolate(p){
+  if(iso)for(const o of iso.userData.meshes)o.layers.disable(1);
+  iso=p;for(const o of p.userData.meshes)o.layers.enable(1);camera.layers.set(1);floor.visible=grid.visible=false;
+  document.body.classList.add('iso');$('nav').hidden=false;$('seg').hidden=true;$('list').hidden=true;$('tEx').hidden=true;
+  select(p);
+  const box=new THREE.Box3();for(const o of p.userData.meshes)box.expandByObject(o);const c=box.getCenter(new THREE.Vector3()),r=Math.max(.002,box.getSize(new THREE.Vector3()).length()*.5);
+  const dir=camera.position.clone().sub(controls.target).normalize();flyTo(c,dir.multiplyScalar(r*3.4).add(new THREE.Vector3(0,r*.6,0)));controls.minDistance=Math.min(.012,r*.8);
+}
+function unIso(restoreMode){if(!iso)return;for(const o of iso.userData.meshes)o.layers.disable(1);iso=null;camera.layers.set(0);floor.visible=grid.visible=true;
+  document.body.classList.remove('iso');$('nav').hidden=true;$('seg').hidden=false;controls.minDistance=.012;
+  if(restoreMode){$('list').hidden=mode!=='parts';$('tEx').hidden=mode!=='ex';flyTo(new THREE.Vector3(0,.03,0),new THREE.Vector3(.2,.2,.24))}}
+$('prev').onclick=()=>isolate(PARTS[(iso.userData.idx-1+PARTS.length)%PARTS.length]);
+$('next').onclick=()=>isolate(PARTS[(iso.userData.idx+1)%PARTS.length]);
+$('back').onclick=()=>{unIso(true);select(null)};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function buildList(CAT){const el=$('list');let h=`<p class="lh">全${PARTS.length.toLocaleString()}パーツ ・ グループを開いて部品を選んでね</p>`;for(const c of CAT){const ps=PARTS.filter(p=>p.userData.cat===c);h+=`<h3>${c}（${ps.length}）</h3>`;let cur=null;
+  for(const p of ps){if(p.userData.asm!==cur){if(cur!==null)h+='</details>';cur=p.userData.asm;h+=`<details><summary>${esc(cur)}<i>${ps.filter(q=>q.userData.asm===cur).length}</i></summary>`}
+    h+=`<button data-i="${p.userData.idx}"><span>${String(p.userData.idx+1).padStart(4,'0')}</span>${esc(p.userData.ja)}</button>`}if(cur!==null)h+='</details>'}el.innerHTML=h;
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)isolate(PARTS[+b.dataset.i])})}
+
+/* ---------------- AR (camera + device orientation, MediaPipe hands) ---------------- */
+// Runs only where the page may use the camera (GitHub Pages / localhost). The claude.ai viewer blocks it.
+const ONPAGES=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+const AR={on:false,phase:'',sub:'walk',stream:null,H:.3,scale:1.6,cam:new THREE.PerspectiveCamera(62,1,.004,20),ori:null,alpha0:null,lm:null,lmLoading:false,lmErr:'',detErr:'',lastVT:-1,lastTS:0,nh:0,
+  point:null,pointT:0,stopT:-9999,g:{},reticle:null,touch:null,drag:null,gest:''};
+const arv=$('arv'),hc=$('arhand'),hg=hc.getContext('2d');
+function activeCam(){return AR.on?AR.cam:camera}
+const _zee=new THREE.Vector3(0,0,1),_eu=new THREE.Euler(),_q0=new THREE.Quaternion(),_q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
+function onOri(e){if(e.alpha==null&&e.beta==null)return;AR.ori={a:e.alpha||0,b:e.beta||0,g:e.gamma||0}}
+function camOrient(){const q=AR.cam.quaternion;if(!AR.ori){q.setFromEuler(new THREE.Euler(-.75,0,0,'YXZ'));return}
+  if(AR.alpha0===null)AR.alpha0=AR.ori.a;const d=THREE.MathUtils.degToRad;const o=d((screen.orientation&&screen.orientation.angle)||window.orientation||0);
+  _eu.set(d(AR.ori.b),d(AR.ori.a-AR.alpha0),-d(AR.ori.g),'YXZ');q.setFromEuler(_eu);q.multiply(_q1);q.multiply(_q0.setFromAxisAngle(_zee,-o))}
+function arMsg(t){$('arMsg').innerHTML=t}
+function showIntro(){if(!ONPAGES||!window.isSecureContext){$('ardlgT').textContent='このプレビューの中ではカメラが使えないので、ARはGitHub Pagesのページで開いてね。';$('ardlgL').hidden=false;$('ardlg').hidden=false;return}$('arIntro').hidden=false}
+function arFail(err){$('ardlgT').textContent='カメラを使えませんでした。ブラウザの設定でカメラを許可して、もう一度試してね。'+(err?'（'+String(err.name||err)+'）':'');$('ardlgL').hidden=true;$('ardlg').hidden=false}
+async function enterAR(){
+  let perm=null;try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')perm=DeviceOrientationEvent.requestPermission()}catch(e){}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){arFail();return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}catch(e){arFail(e);return}
+  try{if(perm)await perm}catch(e){}
+  AR.stream=stream;arv.srcObject=stream;arv.hidden=false;try{await arv.play()}catch(e){}
+  addEventListener('deviceorientation',onOri);AR.alpha0=null;AR.ori=null;
+  if(iso)unIso(false);setMode('walk');select(null);
+  AR.on=true;hqBackground();AR.phase='place';AR.sub='walk';AR.g={};document.body.classList.add('ar');controls.enabled=false;grid.visible=false;floor.material.opacity=.45;
+  if(!AR.reticle){AR.reticle=new THREE.Mesh(new THREE.RingGeometry(.03,.036,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false}));AR.reticle.renderOrder=9;scene.add(AR.reticle)}
+  setScale(AR.scale);resize();arUI();loadHandsOnce()}
+function exitAR(){AR.on=false;hqBackground();document.body.classList.remove('ar');if(AR.stream)AR.stream.getTracks().forEach(t=>t.stop());AR.stream=null;arv.srcObject=null;arv.hidden=true;removeEventListener('deviceorientation',onOri);
+  world.position.set(0,0,0);world.rotation.set(0,0,0);world.scale.setScalar(1);if(AR.reticle)AR.reticle.visible=false;hg.clearRect(0,0,hc.width,hc.height);
+  controls.enabled=true;grid.visible=true;floor.material.opacity=THEMES[curTheme].sh;ring.scale.setScalar(1);goal=null;ring.material.opacity=0;standAtOrigin();resize();setMode('walk');$('joy').hidden=false}
+function arUI(){const p=AR.phase;$('arPlace').hidden=p!=='place';$('arSeg').hidden=p!=='locked';if(AR.reticle)AR.reticle.visible=p==='place';
+  for(const b of $('arSeg').children)if(b.dataset.a==='walk'||b.dataset.a==='look')b.setAttribute('aria-selected',b.dataset.a===AR.sub);
+  $('joy').hidden=!(p==='locked'&&AR.sub==='walk');
+  if(p==='place')arMsg('スマホを<b>床や机</b>に向けて、輪の位置に置くよ。<b>ピンチ</b>で大きさを変えて「ここに置く」');
+  else if(AR.sub==='walk')arMsg('<b>人差し指で指さした方向</b>へ歩くよ ・ <b>パー</b>で止まる ・ 床をタップでもOK');
+  else arMsg('<b>親指と人差し指でピンチ</b>して拡大縮小 ・ <b>パーで手を左右</b>に動かすと360°回転（画面のピンチ／ドラッグでもOK）')}
+function setScale(s){AR.scale=Math.max(.4,Math.min(8,s));world.scale.setScalar(AR.scale);$('arSize').value=Math.round(Math.log(AR.scale/.4)/Math.log(20)*100);$('arSizeO').textContent='×'+AR.scale.toFixed(1)}
+const _rc=new THREE.Raycaster(),_v2=new THREE.Vector2(),_fl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function litePlace(){_rc.setFromCamera(_v2.set(0,0),AR.cam);const p=new THREE.Vector3();if(!_rc.ray.intersectPlane(_fl,p)||p.distanceTo(AR.cam.position)>2.5){const f=new THREE.Vector3(0,0,-1).applyQuaternion(AR.cam.quaternion);f.y=0;f.normalize();p.copy(AR.cam.position).addScaledVector(f,.45).setY(0)}
+  AR.reticle.position.set(p.x,.0005,p.z);AR.reticle.scale.setScalar(Math.max(.6,AR.scale*.8));AR.reticle.material.opacity=.55+.35*Math.sin(performance.now()/220);
+  world.position.copy(p);world.rotation.y=Math.atan2(AR.cam.position.x-p.x,AR.cam.position.z-p.z)}
+$('arBtn').onclick=showIntro;$('arIntroX').onclick=()=>{$('arIntro').hidden=true};$('ardlgX').onclick=()=>{$('ardlg').hidden=true};
+$('arStart').onclick=()=>{$('arIntro').hidden=true;enterAR()};
+$('arOk').onclick=()=>{AR.phase='locked';arUI()};
+$('arSize').oninput=e=>setScale(.4*Math.pow(20,e.target.value/100));
+$('arSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='exit')exitAR();else if(a==='re'){AR.phase='place';standAtOrigin();goal=null;ring.material.opacity=0;arUI()}else{AR.sub=a;goal=null;ring.material.opacity=0;arUI()}});
+$('arHand').onclick=()=>{if(AR.lmErr)loadHandsOnce()};
+// touch: two-finger pinch = size (any phase); one-finger drag = 360° turn while observing
+addEventListener('touchstart',e=>{if(!AR.on)return;if(e.touches.length===2){const[a,b]=e.touches;AR.touch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),s:AR.scale};AR.drag=null}
+  else if(e.touches.length===1&&AR.phase==='locked'&&AR.sub==='look'&&e.target===canvas)AR.drag={x:e.touches[0].clientX,r:world.rotation.y}},{passive:true});
+addEventListener('touchmove',e=>{if(!AR.on)return;if(AR.touch&&e.touches.length===2){const[a,b]=e.touches;setScale(AR.touch.s*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/AR.touch.d)}
+  else if(AR.drag&&e.touches.length===1)world.rotation.y=AR.drag.r+(e.touches[0].clientX-AR.drag.x)/innerWidth*Math.PI*2},{passive:true});
+addEventListener('touchend',e=>{if(e.touches.length<2)AR.touch=null;if(!e.touches.length)AR.drag=null},{passive:true});
+canvas.addEventListener('pointerdown',e=>{if(AR.on&&e.pointerType==='mouse'&&AR.phase==='locked'&&AR.sub==='look')AR.drag={x:e.clientX,r:world.rotation.y,m:1}});
+canvas.addEventListener('pointermove',e=>{if(AR.drag&&AR.drag.m)world.rotation.y=AR.drag.r+(e.clientX-AR.drag.x)/innerWidth*Math.PI*2});
+addEventListener('pointerup',()=>{if(AR.drag&&AR.drag.m)AR.drag=null});
+canvas.addEventListener('wheel',e=>{if(AR.on){setScale(AR.scale*Math.exp(-e.deltaY*.001));e.preventDefault()}},{passive:false});
+
+/* hands */
+function loadHandsOnce(){if(AR.lm||AR.lmLoading)return;AR.lmLoading=true;AR.lmErr='';handStatus();
+  loadHands().then(()=>{AR.lmLoading=false;handStatus()}).catch(e=>{AR.lmLoading=false;AR.lmErr=String(e&&e.message||e).slice(0,80);console.error(e);handStatus()})}
+async function loadHands(){const v=await import('./lib/mediapipe/vision_bundle.js');const fs=await v.FilesetResolver.forVisionTasks(new URL('./lib/mediapipe/wasm',location.href).href);
+  const opt=d=>({baseOptions:{modelAssetPath:new URL('./lib/mediapipe/hand_landmarker.task',location.href).href,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+  try{AR.lm=await v.HandLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){AR.lm=await v.HandLandmarker.createFromOptions(fs,opt('CPU'))}}
+function handStatus(){const b=$('arHand');let t,c='';
+  if(AR.lmErr){t='⚠ 手の認識を読み込めませんでした（タップで再読み込み）';c='bad'}else if(AR.lmLoading||!AR.lm)t='✋ 手の認識を読み込み中…';
+  else if(AR.detErr){t='⚠ 認識エラー';c='bad'}else if(AR.nh>0){t='✋ '+(AR.gest||'手を認識中');c='ok'}else t='✋ 準備OK・手をカメラに映してね';
+  if(b.textContent!==t)b.textContent=t;b.className=c}
+setInterval(()=>{if(AR.on)handStatus()},300);
+function fcurl(L,a,b,c,d,vw,vh){const v=(i,j)=>new THREE.Vector3((L[j].x-L[i].x)*vw,(L[j].y-L[i].y)*vh,(L[j].z-L[i].z)*vw);return(v(a,b).angleTo(v(b,c))+v(b,c).angleTo(v(c,d)))*57.3}
+function dot(p,c,r){hg.beginPath();hg.arc(p.x,p.y,r,0,7);hg.lineWidth=3;hg.strokeStyle=c;hg.stroke();hg.beginPath();hg.arc(p.x,p.y,3,0,7);hg.fillStyle=c;hg.fill()}
+function tag(p,t){hg.font='600 14px system-ui,sans-serif';const w=hg.measureText(t).width+16;hg.fillStyle='rgba(0,0,0,.6)';hg.fillRect(p.x-w/2,p.y-34,w,24);hg.fillStyle='#fff';hg.fillText(t,p.x-w/2+8,p.y-17)}
+function handFrame(now,src,vw,vh){let res;if(now<=AR.lastTS)now=AR.lastTS+1;AR.lastTS=now;try{res=AR.lm.detectForVideo(src,now);AR.detErr=''}catch(e){AR.detErr=String(e&&e.message||e).slice(0,80);return}
+  const W=innerWidth,H=innerHeight,s=Math.max(W/vw,H/vh);const toS=l=>({x:l.x*vw*s-(vw*s-W)/2,y:l.y*vh*s-(vh*s-H)/2});
+  const dpr=Math.min(devicePixelRatio,2);hg.setTransform(dpr,0,0,dpr,0,0);hg.clearRect(0,0,W,H);
+  const hands=res.landmarks||[];AR.nh=hands.length;const seen={};let gest='',tips=[];
+  hands.forEach((L,i)=>{const lab=(res.handedness&&res.handedness[i]&&res.handedness[i][0]&&res.handedness[i][0].categoryName)||('h'+i);seen[lab]=1;const g=AR.g[lab]||(AR.g[lab]={});
+    const P=L.map(toS);const ci=fcurl(L,5,6,7,8,vw,vh),cm=fcurl(L,9,10,11,12,vw,vh),cr=fcurl(L,13,14,15,16,vw,vh),cp=fcurl(L,17,18,19,20,vw,vh);
+    const d=(a,b)=>Math.hypot(P[a].x-P[b].x,P[a].y-P[b].y);const size=Math.max(20,d(0,9));
+    hg.strokeStyle='rgba(255,255,255,.55)';hg.lineWidth=2;[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]].forEach(ch=>{hg.beginPath();ch.forEach((j,k)=>k?hg.lineTo(P[j].x,P[j].y):hg.moveTo(P[j].x,P[j].y));hg.stroke()});
+    const open=ci<40&&cm<40&&cr<45&&cp<50,others=cm>55&&cr>55&&cp>45;
+    tips.push(P[8]);
+    if(open){gest='パー';const cx=(P[0].x+P[5].x+P[17].x)/3,cy=(P[0].y+P[5].y+P[17].y)/3;g.pinch=null;
+      if(AR.phase==='locked'&&AR.sub==='look'){if(!g.rot)g.rot={x:cx,r:world.rotation.y};world.rotation.y=g.rot.r+(cx-g.rot.x)/W*Math.PI*2.4;gest='パー：360°回転';tag({x:cx,y:cy},'⟲ 回転')}
+      else if(AR.phase==='locked'){AR.stopT=now;gest='パー：止まる';tag({x:cx,y:cy},'✋ ストップ')}
+      dot({x:cx,y:cy},'#7fe6ff',18);return}
+    g.rot=null;
+    if(others&&ci>50&&d(4,8)/size<.5||others&&(AR.sub==='look'||AR.phase==='place')&&ci<70){ // thumb + index: pinch in / out
+      if(AR.phase==='place'||AR.sub==='look'){const r=d(4,8)/size;if(!g.pinch)g.pinch={r:Math.max(.05,r),s:AR.scale,v:r};g.pinch.v+=(r-g.pinch.v)*.5;setScale(g.pinch.s*Math.max(.15,g.pinch.v)/g.pinch.r);
+        hg.strokeStyle='#ffd27a';hg.lineWidth=4;hg.beginPath();hg.moveTo(P[4].x,P[4].y);hg.lineTo(P[8].x,P[8].y);hg.stroke();dot(P[4],'#ffd27a',8);dot(P[8],'#ffd27a',8);gest='ピンチ：拡大縮小';tag(P[8],'ピンチ ×'+AR.scale.toFixed(1));return}}
+    g.pinch=null;
+    if(ci<45&&others&&AR.phase==='locked'&&AR.sub==='walk'){const vx=P[8].x-P[5].x,vy=P[8].y-P[5].y,m=Math.hypot(vx,vy);if(m>size*.25){AR.point={x:vx/m,y:vy/m};AR.pointT=now;gest='指さし：その方向へ歩く'}
+      hg.strokeStyle='#7fe6ff';hg.lineWidth=5;hg.beginPath();hg.moveTo(P[5].x,P[5].y);const ex=P[8].x+(vx/m)*60,ey=P[8].y+(vy/m)*60;hg.lineTo(ex,ey);hg.stroke();
+      const a=Math.atan2(vy,vx);hg.beginPath();hg.moveTo(ex,ey);hg.lineTo(ex-16*Math.cos(a-.5),ey-16*Math.sin(a-.5));hg.lineTo(ex-16*Math.cos(a+.5),ey-16*Math.sin(a+.5));hg.closePath();hg.fillStyle='#7fe6ff';hg.fill();return}
+    dot(P[8],'#fff',10)});
+  for(const k in AR.g)if(!seen[k])delete AR.g[k];
+  if(hands.length===2&&(AR.phase==='place'||AR.sub==='look')&&!Object.values(AR.g).some(g=>g.pinch||g.rot)){const dd=Math.hypot(tips[0].x-tips[1].x,tips[0].y-tips[1].y);if(!AR.hp)AR.hp={d:dd,s:AR.scale};else setScale(AR.hp.s*dd/AR.hp.d);gest='両手：拡大縮小';
+    hg.strokeStyle='#ffd27a';hg.lineWidth=3;hg.beginPath();hg.moveTo(tips[0].x,tips[0].y);hg.lineTo(tips[1].x,tips[1].y);hg.stroke()}else AR.hp=null;
+  AR.gest=gest}
+function arUpdate(now,dt){camOrient();AR.cam.position.set(0,AR.H,0);AR.cam.updateMatrixWorld(true);
+  if(AR.phase==='place')litePlace();
+  if(AR.lm&&arv.readyState>=2&&arv.currentTime!==AR.lastVT){AR.lastVT=arv.currentTime;handFrame(now,arv,arv.videoWidth||1280,arv.videoHeight||720)}}
+if(ONPAGES&&'serviceWorker' in navigator&&!/localhost|127\.0/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
+
+/* ---------------- loop ---------------- */
+/* 高画質モード: full pixel ratio, 4K soft shadows, sharper reflections, ambient occlusion and glow bloom (off by default to keep phones smooth) */
+let composer=null,bloom=null,bgTex=null;
+/* the composer has no transparent output, so in HQ the CSS backdrop gradient is painted as the scene background */
+function hqBackground(){if(bgTex){bgTex.dispose();bgTex=null}scene.background=null;if(!HQ||AR.on)return;const cs=getComputedStyle(document.body),c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
+  const g=x.createRadialGradient(256,195,0,256,195,560);g.addColorStop(0,cs.getPropertyValue('--g1').trim());g.addColorStop(.55,cs.getPropertyValue('--g2').trim());g.addColorStop(1,cs.getPropertyValue('--g3').trim());x.fillStyle=g;x.fillRect(0,0,512,512);
+  bgTex=new THREE.CanvasTexture(c);bgTex.colorSpace=THREE.SRGBColorSpace;scene.background=bgTex}
+function ensureComposer(){if(composer)return;const w=innerWidth,h=innerHeight;
+  composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4}));composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);
+  composer.addPass(new RenderPass(scene,camera));
+  bloom=new UnrealBloomPass(new THREE.Vector2(w,h),.32,.25,3.4);composer.addPass(bloom);
+  composer.addPass(new OutputPass())}
+function setHQ(on){HQ=!!on;try{localStorage.setItem('arachne-hq',HQ?'1':'0')}catch(e){}
+  const b=$('hqBtn');b.setAttribute('aria-pressed',HQ);b.textContent=HQ?'✨ 高画質 ON':'✨ 高画質 OFF';
+  renderer.setPixelRatio(basePR());const n=HQ?4096:SHB;sun.shadow.mapSize.set(n,n);sun.shadow.radius=HQ?5:3;sun.shadow.blurSamples=HQ?16:8;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+  setTheme(curTheme);resize();hqBackground()}
+$('hqBtn').onclick=()=>setHQ(!HQ);setHQ(HQ);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?50:36;camera.updateProjectionMatrix();AR.cam.aspect=w/h;AR.cam.fov=w<h?62:42;AR.cam.updateProjectionMatrix();const dpr=Math.min(devicePixelRatio,2);hc.width=w*dpr;hc.height=h*dpr;if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h)}}
+addEventListener('resize',resize);
+let last=performance.now(),tAcc=0;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;tAcc+=dt;
+  if(mode==='walk'||mode==='look')drive(dt);
+  else if(powerOn)G.P+=dt*.5*rate+dt*.15;
+  pose(dt);
+  if(mode==='ex'||mode==='parts'){const k=Math.min(1,dt*3.2);exT+=(exGoal-exT)*k;applyEx(exT)}
+  // camera follow while walking
+  const bp=new THREE.Vector3(G.x/1000,.022,-G.y/1000);
+  if(AR.on){arUpdate(now,dt);body.getWorldPosition(bp)}
+  else if(mode==='walk'&&!fly){const d=bp.clone().sub(controls.target);d.y=0;const k=Math.min(1,dt*3);controls.target.addScaledVector(d,k);camera.position.addScaledVector(d,k)}
+  if(fly){const u=Math.min(1,(now-fly.t0)/900),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;controls.target.lerpVectors(fly.ft,fly.tt,e);camera.position.lerpVectors(fly.fp,fly.tp,e);if(u>=1)fly=null}
+  const ss=AR.on?world.scale.x:1;sun.position.set(bp.x+.25*ss,bp.y+.45*ss,bp.z+.2*ss);sun.target.position.set(bp.x,world.position.y,bp.z);
+  if(sun.shadow.camera.right!==.16*ss){Object.assign(sun.shadow.camera,{left:-.16*ss,right:.16*ss,top:.16*ss,bottom:-.16*ss,far:1.2*ss});sun.shadow.camera.updateProjectionMatrix()}
+  for(const m of GLOWS){const b=m.userData.base;m.emissiveIntensity=/LED/.test(m.name)?(Math.sin(tAcc*4)>0?b:.4):/Amber/.test(m.name)?(Math.sin(tAcc*3)>.2?b:b*.25):/Plasma/.test(m.name)?b*(.8+.25*Math.sin(tAcc*5)+.1*Math.sin(tAcc*13)):b*(.75+.25*Math.sin(tAcc*2.2))}
+  if(O.Lidar&&(powerOn||mode==='walk'))O.Lidar.rotation.y+=dt*4;
+  ring.rotation.z+=dt;
+  if(!AR.on)controls.update();if(HQ&&!AR.on){ensureComposer();composer.render()}else renderer.render(scene,activeCam())}
+}
+</script>
+</body>
+</html>
